@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hindi Form Reader</title>
+<meta name="claude:search" content="Hindi Form Reader is a free reading helper for paper forms. You photograph a Hindi or English form, hear it read out word for word, and hear what each field asks for in simple Hindi. Large high-contrast buttons, works on the phone itself with no AI service. A form reader, read-aloud and form explainer app.">
+<meta name="theme-color" content="#0b3d91">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1420);--ink:light-dark(#111111,#f2f4f8);--soft:light-dark(#4a5260,#b9c2d0);--blue:light-dark(#0b3d91,#8db4ff);--band:light-dark(#0b3d91,#10264d);--yellow:#ffd400;--card:light-dark(#f2f5fb,#162235);--warn:light-dark(#8a1c1c,#ffb3b3);--warnbg:light-dark(#fdecec,#3a1717)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.125rem/1.6 system-ui,"Noto Sans Devanagari","Noto Sans",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:20px 16px 24px}
+header h1{margin:0;font-size:2.25rem;line-height:1.1}
+header p{margin:8px 0 0;font-size:1.0625rem;max-width:40em}
+main{max-width:760px;margin:0 auto;padding:16px}
+.en{display:block;font-size:.9rem;color:var(--soft);font-weight:400}
+header .en{color:#d9e4ff}
+.note{background:var(--card);border-left:6px solid var(--yellow);padding:12px 14px;margin:0 0 16px;border-radius:6px}
+.note p{margin:0 0 6px}
+.big{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-height:72px;margin:0 0 12px;padding:12px 18px;border:3px solid var(--blue);border-radius:12px;background:var(--blue);color:light-dark(#fff,#0d1420);font:inherit;font-size:1.375rem;font-weight:700;cursor:pointer;text-align:start}
+.big.alt{background:transparent;color:var(--blue)}
+.big .en{color:inherit;opacity:.85}
+input[type=file]{display:none}
+button:disabled{opacity:.5;cursor:wait}
+button{font:inherit}
+:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
+#status{min-height:1.6em;font-weight:600;margin:8px 0}
+progress{width:100%;height:14px}
+#preview{max-width:100%;max-height:260px;border:2px solid var(--soft);border-radius:8px;display:none;margin:8px auto}
+.warn{background:var(--warnbg);border-left:6px solid var(--warn);padding:12px 14px;border-radius:6px;margin:12px 0}
+.tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:16px 0}
+.tab{min-height:64px;border:3px solid var(--blue);border-radius:12px;background:transparent;color:var(--blue);font-size:1.2rem;font-weight:700;cursor:pointer;padding:8px}
+.tab[aria-pressed=true]{background:var(--blue);color:light-dark(#fff,#0d1420)}
+.tab .en{color:inherit;opacity:.85}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.ctl{min-height:48px;padding:8px 16px;border-radius:10px;border:2px solid var(--blue);background:transparent;color:var(--blue);font-weight:700;cursor:pointer}
+.ctl.on{background:var(--blue);color:light-dark(#fff,#0d1420)}
+h2{font-size:1.625rem;line-height:1.2;margin:8px 0}
+ol.lines{list-style:none;padding:0;margin:0}
+.line{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid light-dark(#dde2ea,#2a3a52)}
+.line .txt{flex:1;font-size:1.3rem;line-height:1.5;overflow-wrap:anywhere}
+.play{flex:none;width:52px;height:52px;border-radius:50%;border:2px solid var(--blue);background:transparent;color:var(--blue);font-size:1.375rem;cursor:pointer}
+.unclear{background:light-dark(#fff3b0,#4a3f00);border-bottom:3px dotted var(--warn);padding:0 3px;border-radius:3px}
+.unclear::after{content:"?";font-weight:800;color:var(--warn);margin-inline-start:2px}
+.card{background:var(--card);border-radius:12px;padding:14px;margin:0 0 12px}
+.cardtop{display:flex;gap:10px}
+.card .orig{flex:1;font-size:1.25rem;margin:2px 0 10px;overflow-wrap:anywhere}
+.card dt{font-weight:700;color:var(--blue);font-size:1rem}
+.card dd{margin:0 0 8px}
+.care{color:var(--warn);font-weight:600}
+.none{color:var(--soft)}
+.stop{background:var(--warnbg);border:3px solid var(--warn);border-radius:12px;padding:16px;margin:16px 0}
+.stop h2{color:var(--warn)}
+.hidden{display:none!important}
+footer{max-width:760px;margin:24px auto;padding:0 16px 40px;font-size:.95rem;color:var(--soft)}
+details summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-weight:700;color:var(--blue)}
+.tips{margin:4px 0 12px}.tips .en{display:inline}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>हिंदी फॉर्म रीडर <span class="en">Hindi Form Reader</span></h1>
+  <p>फॉर्म की फोटो लीजिए। ऐप उसे जैसा लिखा है वैसा पढ़कर सुनाएगा, और बताएगा कि हर खाने में क्या लिखना है।
+  <span class="en">Photograph a form. The app reads it out exactly as written and explains what each field asks for.</span></p>
+</header>
+<main id="main" aria-busy="false">
+  <div class="note" role="note">
+    <p><b>ध्यान दें:</b> यह ऐप गलती कर सकता है। जरूरी फॉर्म दफ्तर या किसी भरोसेमंद व्यक्ति से जांच लें। नंबर हमेशा कागज़ से मिलाएं।</p>
+    <p>यह ऐप फॉर्म नहीं भरता, कहीं जमा नहीं करता, और आपकी फोटो सेव नहीं करता। सब कुछ आपके फोन पर ही होता है। दवा या डॉक्टरी कागज़ यह नहीं पढ़ता।</p>
+    <span class="en">It can make mistakes, so check important forms with the office or someone you trust. It never fills in or sends anything, keeps no photos, and does not read medical papers.</span>
+  </div>
+
+  <button class="big" id="takeBtn" type="button">फॉर्म की फोटो लें <span class="en">Take a photo of the form</span></button>
+  <input id="take" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+  <button class="big alt" id="pickBtn" type="button">गैलरी से फोटो चुनें <span class="en">Choose a photo from the gallery</span></button>
+  <input id="pick" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+  <button class="ctl" id="sample" type="button">नमूना फॉर्म से आज़माएं <span class="en">Try a sample form</span></button>
+  <details class="tips"><summary>अच्छी फोटो कैसे लें <span class="en">&nbsp;How to take a good photo</span></summary>
+    <ul><li>फॉर्म को समतल रखें और फोन सीधा ऊपर रखें।</li><li>दिन की रोशनी में लें, अपने हाथ या फोन की छाया न पड़े।</li><li>बड़ा फॉर्म हो तो एक बार में आधा हिस्सा लें, ताकि अक्षर बड़े दिखें।</li><li>फोटो धुंधली हो तो फिर से लें।</li></ul>
+    <p class="en">Lay the form flat, hold the phone straight above it, use daylight without shadows, photograph half a large form at a time, and retake blurry photos.</p>
+  </details>
+
+  <div id="status" role="status" aria-live="polite"></div>
+  <progress id="prog" class="hidden" max="100" aria-label="काम चल रहा है / Working"></progress>
+  <img id="preview" alt="आपकी ली हुई फोटो / Your photo">
+  <div id="tools" class="controls hidden" role="group" aria-label="फोटो / Photo">
+    <button class="ctl" id="rotate" type="button">फोटो घुमाएं <span class="en">Turn photo</span></button>
+    <button class="ctl" id="retry" type="button">फोटो साफ करके फिर पढ़ें <span class="en">Clean up and read again</span></button>
+    <button class="ctl" id="clear" type="button">फोटो हटाएं <span class="en">Remove photo</span></button>
+  </div>
+  <p id="voiceNote" class="note hidden"></p>
+  <div id="quality" class="warn hidden" role="alert">
+    <p><b>यह फोटो साफ नहीं है।</b> कई शब्द गलत पढ़े गए हो सकते हैं। फॉर्म को पास से, सीधा और अच्छी रोशनी में फिर से फोटो लें, या "फोटो साफ करके फिर पढ़ें" दबाएं।</p>
+    <p class="en">This photo is not clear, so many words may be wrong. Retake it closer, straight on, in good light, or press "Clean up and read again".</p>
+  </div>
+
+  <section id="stop" class="stop hidden" aria-labelledby="stopH">
+    <h2 id="stopH" tabindex="-1">यह दवा या डॉक्टरी कागज़ लगता है</h2>
+    <p>यह ऐप दवा की पर्ची, जांच रिपोर्ट या दवा के लेबल नहीं पढ़ता, क्योंकि एक गलत शब्द या नंबर से नुकसान हो सकता है। कृपया डॉक्टर, फार्मासिस्ट (दवा वाले) या किसी भरोसेमंद व्यक्ति से पढ़वाएं।</p>
+    <p class="en">This looks like a medical paper. The app does not read prescriptions, test reports or medicine labels, because one wrong word or number could cause harm. Please ask a doctor, pharmacist or someone you trust.</p>
+    <p>अगर यह डॉक्टरी कागज़ नहीं है, तो सिर्फ फॉर्म वाले हिस्से की फोटो फिर से लें। <span class="en">If it is not a medical paper, retake the photo of just the form part.</span></p>
+  </section>
+
+  <section id="results" class="hidden" aria-labelledby="resH">
+    <h2 id="resH" tabindex="-1">फॉर्म पढ़ लिया <span class="en">Form read</span></h2>
+    <p id="summary"></p>
+    <div class="tabs" role="group" aria-label="पढ़ने का तरीका / Reading mode">
+      <button class="tab" type="button" id="tabExact" aria-pressed="true">जैसा लिखा है <span class="en">Read exactly</span></button>
+      <button class="tab" type="button" id="tabExplain" aria-pressed="false">समझाएं <span class="en">Explain</span></button>
+    </div>
+    <div class="controls">
+      <button class="ctl" id="playAll" type="button">▶ सब सुनें <span class="en">Play all</span></button>
+      <button class="ctl" id="stopBtn" type="button">■ रोकें <span class="en">Stop</span></button>
+      <button class="ctl" id="slow" type="button" aria-pressed="false">धीमा <span class="en">Slower</span></button>
+      <button class="ctl" id="again" type="button">↺ फिर सुनें <span class="en">Repeat</span></button>
+    </div>
+    <div id="exactView">
+      <p class="en">हर पंक्ति ठीक वैसी है जैसी पढ़ी गई। पीले शब्द साफ नहीं पढ़े गए: शब्द के बाद "अस्पष्ट" बोला जाता है, और अस्पष्ट नंबर बोले नहीं जाते। / Each line as it was read. Yellow words were not clear: they are followed by "unclear", and unclear numbers are not read out.</p>
+      <ol class="lines" id="exactList"></ol>
+    </div>
+    <div id="explainView" class="hidden">
+      <p class="en">हर खाने के लिए पहले फॉर्म का असली शब्द, फिर उसका मतलब। / For each field: the exact words first, then what they mean.</p>
+      <div id="explainList"></div>
+    </div>
+  </section>
+</main>
+<footer>
+  <details>
+    <summary>ऐप के बारे में / About this app</summary>
+    <p>हिंदी फॉर्म रीडर मुफ्त है और इसमें कोई AI सेवा नहीं है। अक्षर पहचानने के लिए यह मुफ्त, ओपन-सोर्स Tesseract का इस्तेमाल करता है, जो आपके फोन पर ही चलता है। आवाज़ आपके फोन की अपनी आवाज़ है। समझाने वाली बातें पहले से लिखी हुई हैं; जिस पंक्ति के लिए कोई बात लिखी नहीं है, वहां ऐप साफ बता देता है।</p>
+    <p class="en">Free, with no AI service. Text recognition is the open-source Tesseract engine running on your phone, speech is your phone's own voice, and explanations are written in advance. Where none is written, the app says so.</p>
+    <p class="en">Text recognition: tesseract.js 5.1.1 and tesseract language data (Apache License 2.0).</p>
+  </details>
+</footer>
+<script src="vendor/tesseract.min.js"></script>
+<script src="prep.js"></script>
+<script src="ocrcore.js"></script>
+<script src="glossary.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
